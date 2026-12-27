@@ -6,12 +6,11 @@
   var low=function(x){ return String(x||'').trim().toLowerCase(); };
   var owner=low(C.ownerEmail), partner=low(C.partnerEmail);
   var css=document.createElement('style');
-  css.textContent='#login{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:1.2rem;background:radial-gradient(60% 50% at 50% 30%,#4a2038,#120d16);color:#f0e5e5;text-align:center;overflow:auto}'
-   +'#login .box{max-width:24rem;width:100%}#login h2{font:700 clamp(2.6rem,12vw,3.6rem)/1.05 var(--display);margin:.3rem 0}#login p{color:#d8c8d9;margin:.3rem 0 1.2rem}'
-   +'#login input{width:100%;margin:0 0 .6rem;padding:.8rem 1rem;border-radius:12px;border:1px solid #6b5a74;background:#1d1626;color:#f0e5e5;font-size:1rem}'
-   +'#login button{width:100%;min-height:52px;border-radius:14px;border:0;background:#c4466a;color:#fff;font:700 1.6rem/1 var(--display);cursor:pointer}'
-   +'#login .err{color:#f0a0b0;min-height:1.4rem;font-size:.9rem;margin:.6rem 0 0}#login svg{width:3rem;height:3rem;fill:#f0be8a}'
-   +'#login .who2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1rem}#login .who2 button{background:#3f5f80}#login .who2 button+button{background:#9a2848}#login form{margin-top:.2rem}'
+  css.textContent='#login{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:1.2rem;background:radial-gradient(60% 50% at 50% 25%,#4a2410,#140a0a);color:#ebceab;text-align:center;overflow:auto}'
+   +'#login .box{max-width:24rem;width:100%}#login h2{font:700 clamp(2.2rem,10vw,3rem)/1.05 var(--display);margin:.3rem 0;letter-spacing:-.02em}#login p{color:#c4a07c;margin:.3rem 0 1.2rem;font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}'
+   +'#login input{width:100%;margin:0 0 .7rem;padding:.85rem 1rem;border-radius:10px;border:1px solid #6b3d22;background:#1d0e0b;color:#ebceab;font-size:1rem;text-align:center}'
+   +'#login button{width:100%;min-height:50px;border-radius:10px;border:0;background:#cf9656;color:#2a1008;font:600 .85rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;cursor:pointer}'
+   +'#login .err{color:#f0a890;min-height:1.4rem;font-size:.9rem;margin:.6rem 0 0;text-transform:none;letter-spacing:0}#login svg{width:3rem;height:3rem;fill:#cf9656}'
    +'.signout{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;opacity:.7}';
   document.head.appendChild(css);
 
@@ -41,18 +40,18 @@
     function mk(){
       if(document.getElementById('login')) return;
       var d=document.createElement('div'); d.id='login';
-      d.innerHTML='<div class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><h2>Our little corner</h2><p>Only two people live here. Who is coming in?</p>'
-        +'<div class="who2"><button type="button" data-w="o">Talha</button><button type="button" data-w="p">Tonny</button></div>'
-        +'<form hidden><input id="lgP" type="password" autocomplete="current-password" placeholder="Your password" required><button type="submit">Come in</button></form><p class="err" role="alert"></p></div>';
+      d.innerHTML='<div class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><h2>Our little corner</h2><p>Enter the password</p>'
+        +'<form><input id="lgP" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required><button type="submit">Come in</button></form><p class="err" role="alert"></p></div>';
       document.body.appendChild(d);
-      var who=null, form=d.querySelector('form'), err=d.querySelector('.err');
+      var form=d.querySelector('form'), err=d.querySelector('.err');
       err.textContent=msg||'';
-      d.querySelectorAll('.who2 button').forEach(function(b){ b.addEventListener('click',function(){
-        who=b.dataset.w; form.hidden=false; d.querySelectorAll('.who2 button').forEach(function(x){ x.style.outline=x===b?'3px solid #f0be8a':'none'; }); d.querySelector('#lgP').focus();
-      }); });
+      setTimeout(function(){ var i=d.querySelector('#lgP'); if(i) i.focus(); },50);
       form.addEventListener('submit',function(ev){
         ev.preventDefault(); err.textContent='';
-        auth.signInWithEmailAndPassword(who==='o'?C.ownerEmail:C.partnerEmail,d.querySelector('#lgP').value).catch(function(){ err.textContent='That password did not work.'; });
+        var pw=d.querySelector('#lgP').value;
+        auth.signInWithEmailAndPassword(C.ownerEmail,pw).catch(function(){
+          return auth.signInWithEmailAndPassword(C.partnerEmail,pw);
+        }).catch(function(){ err.textContent='That password did not work.'; });
       });
     }
     if(document.body) mk(); else document.addEventListener('DOMContentLoaded',mk);
