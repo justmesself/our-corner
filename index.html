@@ -827,7 +827,9 @@ function msgFor(e){
   if(c==='resource_exhausted'||c==='rate_limited') return 'Slow down a little, then try again.';
   if(c==='unsupported_type') return 'That photo format is not supported. Use JPG, PNG, WebP or GIF.';
   if(c==='too_large') return 'That file is too large.';
-  return 'That did not save. Try again in a moment.';
+  if(c==='permission-denied') return 'The database refused this. Check that the Firestore rules are published and use the same two emails as config.js.';
+  if(c==='unavailable'||c==='failed-precondition'||c==='not-found') return 'The database is not reachable. In Firebase, check that Firestore Database is created. ('+c+')';
+  return 'That did not save. Try again in a moment.'+(c?' ('+c+')':(e&&e.message?' ('+String(e.message).slice(0,80)+')':''));
 }
 async function guard(fn){
   try{ await fn(); return true; }
